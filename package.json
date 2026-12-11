@@ -1,10 +1,23 @@
 {
-  "name": "quilt-spec",
+  "name": "quilt",
   "version": "0.1.0",
   "private": true,
-  "description": "Quilt Protocol Specification (ReSpec) and com.onquilt.* ATProto Lexicons",
+  "packageManager": "pnpm@10.28.0",
+  "description": "Quilt \u2014 A private, social, post-quantum IPv6 overlay network (onquilt.com)",
   "scripts": {
+    "dev": "pnpm --filter @quilt/landing dev",
+    "build": "pnpm --filter @quilt/landing build",
+    "preview": "pnpm --filter @quilt/landing preview",
+    "deploy": "pnpm --filter @quilt/landing deploy",
+    "wrangler": "pnpm --filter @quilt/landing wrangler",
+    "typecheck": "pnpm --filter @quilt/landing typecheck",
     "spec:serve": "python3 -m http.server 8080",
     "spec:build": "npx --yes respec --localhost --src docs/index.html --out dist/index.html"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "workerd"
+    ]
   }
 }

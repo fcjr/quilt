@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 620 640" fill="none">
+<defs>
+ <g id="bow"><path fill="currentColor" d="M0 0Q-14 -11 -23 -7L-19 0 -24 9Q-12 10 0 0M0 0Q14 -12 23 -9L19 -2 25 7Q11 9 0 0"/><circle r="3" fill="#142c54"/></g>
+ <g id="block">
+  <path fill="#0053cf" d="M0 0H120V120H0Z"/>
+  <path fill="#358cff" d="M0 0 60 60H0M60 60 120 120H60"/>
+  <path fill="#ff764a" d="M0 0H60V60Z"/>
+  <path fill="#ffca3b" d="M60 0H120L60 60M0 60V120H60"/>
+  <path fill="#fff9dc" d="M120 0V120H60L0 60H60Z"/>
+  <path fill="#ff5237" d="M120 60V120H60Z"/>
+ </g>
+ <linearGradient id="fold"><stop stop-color="#00224d" stop-opacity=".15"/><stop offset=".48" stop-color="white" stop-opacity=".1"/><stop offset=".5" stop-color="#092f77" stop-opacity=".15"/><stop offset="1" stop-color="white" stop-opacity=".05"/></linearGradient>
+</defs>
+<path d="M340 300C366 508 129 331 125 462S390 500 306 441C240 397 197 606 23 602" stroke="#324e71" stroke-width="1.6"/>
+<use href="#bow" x="317" y="388" color="#ff5935" transform="rotate(32 317 388)"/>
+<use href="#bow" x="229" y="404" color="#ffb919" transform="rotate(106 229 404)"/>
+<use href="#bow" x="130" y="434" color="#1163ee" transform="rotate(24 130 434)"/>
+<use href="#bow" x="188" y="533" color="#ff6740" transform="rotate(109 188 533)"/>
+<use href="#bow" x="321" y="485" color="#ffb719" transform="rotate(23 321 485)"/>
+<use href="#bow" x="237" y="482" color="#086ae9" transform="rotate(44 237 482)"/>
+<use href="#bow" x="120" y="578" color="#ff6841" transform="rotate(69 120 578)"/>
+<g transform="matrix(.52 .82 -.87 .53 424 22)">
+<use href="#block"/><use href="#block" transform="translate(240 0) rotate(90)"/><use href="#block" transform="translate(240 240) rotate(180)"/><use href="#block" transform="translate(0 240) rotate(270)"/>
+<path d="M0 0H240V240H0Z" fill="url(#fold)" transform="rotate(45 120 120) scale(.707) translate(50 50)" opacity=".6"/>
+<path d="M0 0 240 240M240 0 0 240" stroke="#fff4c8" stroke-width="1.5"/>
+<path d="M4 4H236V236H4ZM60 0V240M180 0V240M0 60H240M0 180H240M120 0V240M0 120H240" stroke="#fffcdf" stroke-dasharray="3 3" opacity=".87"/>
+</g></svg>

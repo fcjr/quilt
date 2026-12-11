@@ -59,13 +59,13 @@
           },
           "admission": {
             "type": "string",
-            "knownValues": ["invite-only", "opensocial-group", "verifier", "cashu-paid", "open"],
+            "knownValues": ["owner-approved", "opensocial-group", "verifier", "cashu-paid", "open"],
             "maxLength": 32
           },
           "admissionSpace": {
             "type": "string",
             "format": "at-uri",
-            "description": "Optional opensocial.group or Gateway Space URI governing access."
+            "description": "Space for role-based access. Require a matching owner grant pinned to the Space instance, authority and role."
           },
           "pricing": {
             "type": "ref",

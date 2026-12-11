@@ -4,7 +4,7 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "Human-readable Tailscale-style HuJSON ACL policy stored in a user's Personal Space (or Community Space) and compiled locally into per-Space com.onquilt.grant records.",
+      "description": "Human-readable declarative HuJSON ACL policy stored in a user's Personal Space (or Community Space) and compiled locally into per-Space com.onquilt.grant records.",
       "key": "literal:self",
       "record": {
         "type": "object",

@@ -1,0 +1,58 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.revocation",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Private issuer-signed batch of permanent credential withdrawals. Encrypt the signed record for distribution.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["issuer", "issuerGeneration", "audience", "sequence", "issuedAt", "revokedIds", "issuerSig"],
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "format": "did"
+          },
+          "issuerGeneration": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "audience": {
+            "type": "string",
+            "description": "Same relying party or Space instance as the withdrawn credentials.",
+            "minLength": 1,
+            "maxLength": 256
+          },
+          "sequence": {
+            "type": "integer",
+            "description": "Consecutive per issuer, generation and audience, starting at one.",
+            "minimum": 1
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "datetime",
+            "description": "Authoritative removal commit time."
+          },
+          "revokedIds": {
+            "type": "array",
+            "description": "Sorted unique credential IDs matching attestation jti values in this scope.",
+            "minLength": 1,
+            "maxLength": 512,
+            "items": {
+              "type": "string",
+              "minLength": 64,
+              "maxLength": 64
+            }
+          },
+          "issuerSig": {
+            "type": "string",
+            "description": "Base64url ML-DSA-65 signature over the domain-separated unsigned record.",
+            "minLength": 1,
+            "maxLength": 8192
+          }
+        }
+      }
+    }
+  }
+}

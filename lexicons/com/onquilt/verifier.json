@@ -8,12 +8,17 @@
       "key": "literal:self",
       "record": {
         "type": "object",
-        "required": ["issuer", "pqVerifyKey", "authEndpoint", "supportedClaims", "defaultTtlSecs"],
+        "required": ["issuer", "issuerGeneration", "pqVerifyKey", "authEndpoint", "supportedClaims"],
         "properties": {
           "issuer": {
             "type": "string",
             "format": "did",
             "description": "Verifier DID (typically did:web:<org-domain>)."
+          },
+          "issuerGeneration": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Signing generation for attestations and withdrawals. Changing a pinned key requires verified continuity."
           },
           "pqVerifyKey": {
             "type": "string",
@@ -25,11 +30,6 @@
             "format": "uri",
             "description": "Interactive OIDC/SAML/attestation endpoint where users obtain fresh credentials."
           },
-          "statusListUrl": {
-            "type": "string",
-            "format": "uri",
-            "description": "Signed CBOR revocation/status list endpoint polled by Quilt daemons."
-          },
           "supportedClaims": {
             "type": "array",
             "maxLength": 64,
@@ -37,11 +37,6 @@
               "type": "string",
               "maxLength": 128
             }
-          },
-          "defaultTtlSecs": {
-            "type": "integer",
-            "minimum": 300,
-            "maximum": 604800
           }
         }
       }

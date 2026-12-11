@@ -4,20 +4,26 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "Short-lived, holder-bound post-quantum attestation issued by a Quilt Verifier (e.g. Org SSO or MDM posture). Stored privately by default and presented selectively over /quilt/v1 Stream 0.",
+      "description": "Device-bound (maximum lifetime 86,400 seconds) post-quantum attestation issued by a Quilt Verifier (e.g. Org SSO or MDM posture). Stored privately by default and presented selectively over /quilt/v1 Stream 0.",
       "key": "tid",
       "record": {
         "type": "object",
-        "required": ["jti", "issuer", "subjectDid", "subjectRootKeyHash", "claims", "issuedAt", "expiresAt", "issuerSig"],
+        "required": ["jti", "issuer", "issuerGeneration", "subjectDid", "subjectRootKeyHash", "subjectDeviceIpv6", "subjectDeviceKeyHash", "audience", "claims", "issuedAt", "expiresAt", "issuerSig"],
         "properties": {
           "jti": {
             "type": "string",
-            "description": "Unique credential identifier for status-list revocation.",
+            "description": "Random, never reused 32-byte credential ID in lowercase hexadecimal.",
+            "minLength": 64,
             "maxLength": 64
           },
           "issuer": {
             "type": "string",
             "format": "did"
+          },
+          "issuerGeneration": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Pinned signing key generation shared with revocations."
           },
           "subjectDid": {
             "type": "string",
@@ -30,11 +36,24 @@
           },
           "subjectDeviceIpv6": {
             "type": "string",
-            "description": "Optional fd71::/16 binding when attesting a specific device's posture.",
+            "description": "Address of the certified holder device. Verify against its full key digest.",
             "maxLength": 45
+          },
+          "subjectDeviceKeyHash": {
+            "type": "string",
+            "description": "Full BLAKE3 digest of the certified device key in lowercase hexadecimal.",
+            "minLength": 64,
+            "maxLength": 64
+          },
+          "audience": {
+            "type": "string",
+            "description": "Exact relying party or authorized Space instance for this proof.",
+            "minLength": 1,
+            "maxLength": 256
           },
           "claims": {
             "type": "array",
+            "description": "Use a single role:<immutable ID> claim per community credential.",
             "minLength": 1,
             "maxLength": 64,
             "items": {

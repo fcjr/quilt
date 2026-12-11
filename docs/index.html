@@ -98,18 +98,18 @@
     <p>
       <strong>Quilt</strong> (<code>https://onquilt.com</code>, Lexicon namespace <code>com.onquilt.*</code>)
       is a decentralized, post-quantum, IPv6-native social overlay network designed to eliminate
-      tailnet silos and shared-relay lock-in. Each device derives a globally unique
+      overlay silos and shared-relay lock-in. Each device derives a key-based
       <code>fd71::/16</code> IPv6 address from its post-quantum keypair, connects over
       hybrid-PQ Iroh QUIC datagrams across heterogeneous self-hosted or default relays,
-      manages Tailscale-style declarative ACLs via private ATProto Spaces and verifier-backed Org SSO,
-      enforces one-way isolation by default, and exposes public services through zero-knowledge
+      manages declarative HuJSON ACLs via private ATProto Spaces and verifier-backed Org SSO,
+      enforces one-way isolation by default, and exposes public services through
       social or Cashu/Lightning bandwidth providers.
     </p>
   </section>
 
   <section id="sotd">
     <p>
-      This is an unofficial v0.1 protocol draft for Quilt. The normative Markdown source lives in
+      This is an unofficial v0.1 protocol draft for Quilt. Several security and wire-format questions remain open. Spaces alone do not provide end-to-end encryption. The normative Markdown source lives in
       <a href="spec.md"><code>docs/spec.md</code></a> alongside 15 validated ATProto Lexicon schemas in
       <a href="../lexicons/com/onquilt/"><code>lexicons/com/onquilt/</code></a>.
     </p>

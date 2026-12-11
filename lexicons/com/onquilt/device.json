@@ -4,7 +4,7 @@
   "defs": {
     "main": {
       "type": "record",
-      "description": "Root-signed Quilt device descriptor published inside authorized Spaces. Contains stable homeRelay URLs and blinded fallback parameters—never live NAT/public IPs.",
+      "description": "Root-signed Quilt device descriptor delivered privately to authorized readers. Discovery keys are distributed separately.",
       "key": "tid",
       "record": {
         "type": "object",
@@ -12,7 +12,7 @@
         "properties": {
           "name": {
             "type": "string",
-            "description": "DNS-safe label for MagicDNS (e.g. 'nas', 'laptop').",
+            "description": "DNS-safe label for local `.quilt` DNS (e.g. 'nas', 'laptop').",
             "maxLength": 63
           },
           "pqPubKey": {
@@ -37,11 +37,6 @@
               "type": "string",
               "format": "uri"
             }
-          },
-          "lookupSecret": {
-            "type": "string",
-            "description": "Base64url 32-byte secret used to derive rotating blinded Nostr/Mainline DHT keys and AEAD keys.",
-            "maxLength": 64
           },
           "nostrRelays": {
             "type": "array",
