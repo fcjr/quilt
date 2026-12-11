@@ -1,0 +1,61 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.ingress",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Root-signed public ingress route binding a subdomain or DNS-validated custom domain on a Quilt Gateway to a target device and port.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["hostname", "gatewayDid", "targetDevice", "targetPort", "mode", "createdAt", "rootSig"],
+        "properties": {
+          "hostname": {
+            "type": "string",
+            "description": "Public FQDN (e.g. 'blog.alice.com' or 'app.alice.gw.onquilt.com').",
+            "maxLength": 253
+          },
+          "gatewayDid": {
+            "type": "string",
+            "format": "did"
+          },
+          "targetDevice": {
+            "type": "string",
+            "description": "Origin device fd71::/16 Quilt IPv6 address.",
+            "maxLength": 45
+          },
+          "targetPort": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          },
+          "mode": {
+            "type": "string",
+            "knownValues": ["tls-passthrough", "http-terminate", "raw-tcp"],
+            "default": "tls-passthrough",
+            "maxLength": 32
+          },
+          "proxyProtocol": {
+            "type": "string",
+            "knownValues": ["none", "v2"],
+            "default": "none",
+            "maxLength": 16
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "rootSig": {
+            "type": "string",
+            "description": "Base64url ML-DSA-65 signature by route owner's Root Quilt Key.",
+            "maxLength": 8192
+          }
+        }
+      }
+    }
+  }
+}

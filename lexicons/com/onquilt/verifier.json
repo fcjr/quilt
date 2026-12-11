@@ -1,0 +1,50 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.verifier",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Service manifest for a Quilt Verifier (e.g. corporate OIDC/SAML SSO bridge, university .edu verifier, or MDM posture attestor).",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": ["issuer", "pqVerifyKey", "authEndpoint", "supportedClaims", "defaultTtlSecs"],
+        "properties": {
+          "issuer": {
+            "type": "string",
+            "format": "did",
+            "description": "Verifier DID (typically did:web:<org-domain>)."
+          },
+          "pqVerifyKey": {
+            "type": "string",
+            "description": "Multibase-encoded ML-DSA-65 verification public key.",
+            "maxLength": 4096
+          },
+          "authEndpoint": {
+            "type": "string",
+            "format": "uri",
+            "description": "Interactive OIDC/SAML/attestation endpoint where users obtain fresh credentials."
+          },
+          "statusListUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Signed CBOR revocation/status list endpoint polled by Quilt daemons."
+          },
+          "supportedClaims": {
+            "type": "array",
+            "maxLength": 64,
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          "defaultTtlSecs": {
+            "type": "integer",
+            "minimum": 300,
+            "maximum": 604800
+          }
+        }
+      }
+    }
+  }
+}

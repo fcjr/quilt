@@ -1,0 +1,40 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.policy",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Human-readable Tailscale-style HuJSON ACL policy stored in a user's Personal Space (or Community Space) and compiled locally into per-Space com.onquilt.grant records.",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": ["format", "source", "version", "updatedAt", "rootSig"],
+        "properties": {
+          "format": {
+            "type": "string",
+            "knownValues": ["hujson-v1"],
+            "maxLength": 32
+          },
+          "source": {
+            "type": "string",
+            "description": "Raw HuJSON policy source text (including comments and tests block).",
+            "maxLength": 262144
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "rootSig": {
+            "type": "string",
+            "description": "Base64url ML-DSA-65 signature by policy owner's Root Quilt Key.",
+            "maxLength": 8192
+          }
+        }
+      }
+    }
+  }
+}

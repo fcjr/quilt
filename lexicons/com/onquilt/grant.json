@@ -1,0 +1,172 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.grant",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Root-signed capability granting inbound network access on a Quilt device to a DID, a Space, or a verifier-backed claim predicate.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["targetDevice", "subject", "allow", "direction", "epoch", "expiresAt", "rootSig"],
+        "properties": {
+          "targetDevice": {
+            "type": "string",
+            "description": "Target device fd71::/16 IPv6 address.",
+            "maxLength": 45
+          },
+          "subject": {
+            "type": "ref",
+            "ref": "#subjectPredicate"
+          },
+          "allow": {
+            "type": "array",
+            "maxLength": 64,
+            "items": {
+              "type": "ref",
+              "ref": "#portRule"
+            }
+          },
+          "direction": {
+            "type": "string",
+            "knownValues": ["one-way", "mutual"],
+            "default": "one-way",
+            "maxLength": 16
+          },
+          "delegate": {
+            "type": "ref",
+            "ref": "#delegationConfig"
+          },
+          "parentGrantUri": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "Set when this grant is attenuated from a parent delegated grant."
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "rootSig": {
+            "type": "string",
+            "description": "Base64url ML-DSA-65 signature by resource owner (or authorized delegate) Root Quilt Key.",
+            "maxLength": 8192
+          }
+        }
+      }
+    },
+    "subjectPredicate": {
+      "type": "object",
+      "required": ["mode", "clauses"],
+      "properties": {
+        "mode": {
+          "type": "string",
+          "knownValues": ["all", "any"],
+          "maxLength": 8
+        },
+        "clauses": {
+          "type": "array",
+          "minLength": 1,
+          "maxLength": 16,
+          "items": {
+            "type": "union",
+            "refs": ["#didClause", "#spaceClause", "#verifiedClause"]
+          }
+        }
+      }
+    },
+    "didClause": {
+      "type": "object",
+      "required": ["did"],
+      "properties": {
+        "did": {
+          "type": "string",
+          "format": "did"
+        }
+      }
+    },
+    "spaceClause": {
+      "type": "object",
+      "required": ["space"],
+      "properties": {
+        "space": {
+          "type": "string",
+          "format": "at-uri",
+          "description": "Space reference URI (at:space/{spaceDid}/{spaceType}/{skey})."
+        },
+        "role": {
+          "type": "string",
+          "description": "Optional opensocial.group role required inside the Space.",
+          "maxLength": 64
+        }
+      }
+    },
+    "verifiedClause": {
+      "type": "object",
+      "required": ["issuer", "claim"],
+      "properties": {
+        "issuer": {
+          "type": "string",
+          "format": "did",
+          "description": "Trusted verifier DID (e.g. did:web:acme.com)."
+        },
+        "claim": {
+          "type": "string",
+          "description": "Required claim string (e.g. 'org.member', 'team:eng', 'posture:disk-encrypted').",
+          "maxLength": 128
+        },
+        "maxAgeSecs": {
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 2592000
+        }
+      }
+    },
+    "portRule": {
+      "type": "object",
+      "required": ["proto"],
+      "properties": {
+        "proto": {
+          "type": "string",
+          "knownValues": ["tcp", "udp", "icmpv6", "*"],
+          "maxLength": 16
+        },
+        "ports": {
+          "type": "array",
+          "maxLength": 64,
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 65535
+          }
+        },
+        "portRanges": {
+          "type": "array",
+          "maxLength": 16,
+          "items": {
+            "type": "string",
+            "description": "Inclusive range string 'start-end' (e.g. '8000-8100').",
+            "maxLength": 16
+          }
+        }
+      }
+    },
+    "delegationConfig": {
+      "type": "object",
+      "required": ["allowed", "maxDepth"],
+      "properties": {
+        "allowed": {
+          "type": "boolean"
+        },
+        "maxDepth": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        }
+      }
+    }
+  }
+}

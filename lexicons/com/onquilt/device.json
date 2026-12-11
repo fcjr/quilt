@@ -1,0 +1,122 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.device",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Root-signed Quilt device descriptor published inside authorized Spaces. Contains stable homeRelay URLs and blinded fallback parameters—never live NAT/public IPs.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["name", "pqPubKey", "irohEndpointId", "ipv6", "homeRelays", "epoch", "expiresAt", "rootSig"],
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "DNS-safe label for MagicDNS (e.g. 'nas', 'laptop').",
+            "maxLength": 63
+          },
+          "pqPubKey": {
+            "type": "string",
+            "description": "Multibase-encoded device ML-DSA-65 public key.",
+            "maxLength": 4096
+          },
+          "irohEndpointId": {
+            "type": "string",
+            "description": "Hex-encoded 32-byte Ed25519 Iroh EndpointId (routing handle only).",
+            "maxLength": 64
+          },
+          "ipv6": {
+            "type": "string",
+            "description": "Deterministic fd71::/16 ULA derived from BLAKE3('quilt-v1-node' || pqPubKey).",
+            "maxLength": 45
+          },
+          "homeRelays": {
+            "type": "array",
+            "maxLength": 8,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "lookupSecret": {
+            "type": "string",
+            "description": "Base64url 32-byte secret used to derive rotating blinded Nostr/Mainline DHT keys and AEAD keys.",
+            "maxLength": 64
+          },
+          "nostrRelays": {
+            "type": "array",
+            "maxLength": 8,
+            "items": {
+              "type": "string",
+              "format": "uri"
+            }
+          },
+          "exportedSubnets": {
+            "type": "array",
+            "maxLength": 16,
+            "items": {
+              "type": "string",
+              "maxLength": 64
+            }
+          },
+          "services": {
+            "type": "array",
+            "maxLength": 64,
+            "items": {
+              "type": "ref",
+              "ref": "#service"
+            }
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "rootSig": {
+            "type": "string",
+            "description": "Base64url ML-DSA-65 signature by owner's Root Quilt Key over canonical DAG-CBOR.",
+            "maxLength": 8192
+          }
+        }
+      }
+    },
+    "service": {
+      "type": "object",
+      "required": ["name", "proto", "port"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "DNS-safe service label (e.g. 'photos' -> photos.nas.bob.quilt).",
+          "maxLength": 63
+        },
+        "label": {
+          "type": "string",
+          "description": "Human-friendly display title for http://home.quilt and `quilt ls`.",
+          "maxLength": 128
+        },
+        "proto": {
+          "type": "string",
+          "knownValues": ["tcp", "udp"],
+          "maxLength": 16
+        },
+        "port": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65535
+        },
+        "scheme": {
+          "type": "string",
+          "knownValues": ["https", "http", "ssh", "postgres", "smb", "raw"],
+          "maxLength": 32
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 256
+        }
+      }
+    }
+  }
+}

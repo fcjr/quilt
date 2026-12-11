@@ -1,0 +1,62 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.keyBackup",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Encrypted backup of the user's ML-DSA-65 Root Quilt Key stored in their Personal Space. Wrapped locally via Passkey PRF (WebAuthn), Argon2id passphrase, or Shamir social recovery shares—PDS hosts never see plaintext key material.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["rootKeyHash", "wrapMethod", "cipher", "ciphertext", "nonce", "createdAt"],
+        "properties": {
+          "rootKeyHash": {
+            "type": "string",
+            "description": "Hex BLAKE3 hash matching com.onquilt.rootKey.",
+            "maxLength": 64
+          },
+          "wrapMethod": {
+            "type": "string",
+            "knownValues": ["passkey-prf", "argon2id-passphrase", "shamir-social"],
+            "maxLength": 32
+          },
+          "credentialId": {
+            "type": "string",
+            "description": "Base64url WebAuthn credential ID when wrapMethod is 'passkey-prf'.",
+            "maxLength": 512
+          },
+          "prfSalt": {
+            "type": "string",
+            "description": "Base64url 32-byte salt supplied to Passkey PRF or Argon2id.",
+            "maxLength": 64
+          },
+          "cipher": {
+            "type": "string",
+            "knownValues": ["xchacha20-poly1305"],
+            "maxLength": 32
+          },
+          "nonce": {
+            "type": "string",
+            "description": "Base64url 24-byte AEAD nonce.",
+            "maxLength": 64
+          },
+          "ciphertext": {
+            "type": "string",
+            "description": "Base64url encrypted ML-DSA-65 root key seed.",
+            "maxLength": 8192
+          },
+          "recoveryThreshold": {
+            "type": "integer",
+            "description": "Minimum shares required when wrapMethod is 'shamir-social' (e.g. 2 of 3).",
+            "minimum": 2,
+            "maximum": 10
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

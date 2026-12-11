@@ -1,0 +1,19 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.space.personal",
+  "defs": {
+    "main": {
+      "type": "space",
+      "title": "Personal Quilt Network",
+      "description": "Single-owner private Space syncing personal devices, declarative HuJSON policy, relay configuration, and Passkey PRF / social-recovery encrypted Root Quilt Key backups.",
+      "key": "literal:self",
+      "collections": [
+        "com.onquilt.device",
+        "com.onquilt.policy",
+        "com.onquilt.grant",
+        "com.onquilt.attestation",
+        "com.onquilt.keyBackup"
+      ]
+    }
+  }
+}

@@ -1,0 +1,53 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.shareInvite",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Share invitation notifying a recipient (or inbox) that a Quilt Space with devices/services has been shared with them.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["spaceUri", "sharerDid", "summary", "createdAt"],
+        "properties": {
+          "spaceUri": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "Target Share or Community Space URI."
+          },
+          "sharerDid": {
+            "type": "string",
+            "format": "did"
+          },
+          "recipientDid": {
+            "type": "string",
+            "format": "did",
+            "description": "Omitted for verifier-gated invite links."
+          },
+          "summary": {
+            "type": "string",
+            "description": "Human-readable preview (e.g. 'nas (Immich Photos, tcp:443)').",
+            "maxLength": 256
+          },
+          "requiredIssuer": {
+            "type": "string",
+            "format": "did",
+            "description": "Optional verifier DID required to claim this invite (for cross-org shares)."
+          },
+          "requiredClaim": {
+            "type": "string",
+            "maxLength": 128
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

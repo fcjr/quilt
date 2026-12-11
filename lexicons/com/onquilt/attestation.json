@@ -1,0 +1,62 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.attestation",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Short-lived, holder-bound post-quantum attestation issued by a Quilt Verifier (e.g. Org SSO or MDM posture). Stored privately by default and presented selectively over /quilt/v1 Stream 0.",
+      "key": "tid",
+      "record": {
+        "type": "object",
+        "required": ["jti", "issuer", "subjectDid", "subjectRootKeyHash", "claims", "issuedAt", "expiresAt", "issuerSig"],
+        "properties": {
+          "jti": {
+            "type": "string",
+            "description": "Unique credential identifier for status-list revocation.",
+            "maxLength": 64
+          },
+          "issuer": {
+            "type": "string",
+            "format": "did"
+          },
+          "subjectDid": {
+            "type": "string",
+            "format": "did"
+          },
+          "subjectRootKeyHash": {
+            "type": "string",
+            "description": "Hex BLAKE3 hash of the holder's Root Quilt Key.",
+            "maxLength": 64
+          },
+          "subjectDeviceIpv6": {
+            "type": "string",
+            "description": "Optional fd71::/16 binding when attesting a specific device's posture.",
+            "maxLength": 45
+          },
+          "claims": {
+            "type": "array",
+            "minLength": 1,
+            "maxLength": 64,
+            "items": {
+              "type": "string",
+              "maxLength": 128
+            }
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "datetime"
+          },
+          "issuerSig": {
+            "type": "string",
+            "description": "Base64url ML-DSA-65 signature by issuer's #quilt_verifier key.",
+            "maxLength": 8192
+          }
+        }
+      }
+    }
+  }
+}

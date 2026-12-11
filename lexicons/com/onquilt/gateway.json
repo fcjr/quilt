@@ -1,0 +1,117 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.gateway",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Manifest published by a Quilt Bandwidth Provider / Public Gateway advertising ingress funnel capabilities, base domain, TLS modes, exit-node support, and optional Cashu/Lightning pricing.",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": ["gatewayDid", "baseDomain", "ipv6", "irohEndpointId", "capabilities", "tlsModes", "admission"],
+        "properties": {
+          "gatewayDid": {
+            "type": "string",
+            "format": "did"
+          },
+          "baseDomain": {
+            "type": "string",
+            "description": "Wildcard base domain operated by the gateway (e.g. 'gw.onquilt.com').",
+            "maxLength": 253
+          },
+          "regions": {
+            "type": "array",
+            "maxLength": 16,
+            "items": {
+              "type": "string",
+              "maxLength": 32
+            }
+          },
+          "ipv6": {
+            "type": "string",
+            "description": "Gateway node's fd71::/16 Quilt IPv6 address.",
+            "maxLength": 45
+          },
+          "irohEndpointId": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "relayUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Companion Iroh relay URL when running unified quilt-edge."
+          },
+          "capabilities": {
+            "type": "array",
+            "maxLength": 16,
+            "items": {
+              "type": "string",
+              "knownValues": ["ephemeral", "scoped-subdomain", "flat-subdomain", "custom-domain", "raw-tcp", "exit-node"]
+            }
+          },
+          "tlsModes": {
+            "type": "array",
+            "maxLength": 8,
+            "items": {
+              "type": "string",
+              "knownValues": ["tls-passthrough", "http-terminate"]
+            }
+          },
+          "admission": {
+            "type": "string",
+            "knownValues": ["invite-only", "opensocial-group", "verifier", "cashu-paid", "open"],
+            "maxLength": 32
+          },
+          "admissionSpace": {
+            "type": "string",
+            "format": "at-uri",
+            "description": "Optional opensocial.group or Gateway Space URI governing access."
+          },
+          "pricing": {
+            "type": "ref",
+            "ref": "#pricing"
+          }
+        }
+      }
+    },
+    "pricing": {
+      "type": "object",
+      "description": "Streaming micropayment terms for Cashu / Lightning paid bandwidth providers.",
+      "properties": {
+        "currency": {
+          "type": "string",
+          "knownValues": ["sat", "msat", "usd-cent"],
+          "default": "sat",
+          "maxLength": 16
+        },
+        "satsPerGb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "satsPerSubdomainDay": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "minSliceSats": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "freeTierMb": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cashuMints": {
+          "type": "array",
+          "maxLength": 16,
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "lightningEnabled": {
+          "type": "boolean"
+        }
+      }
+    }
+  }
+}

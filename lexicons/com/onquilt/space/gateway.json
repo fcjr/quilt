@@ -1,0 +1,19 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.space.gateway",
+  "defs": {
+    "main": {
+      "type": "space",
+      "title": "Quilt Public Gateway Space",
+      "description": "Space hosted by a Quilt Bandwidth Provider coordinating subdomain leases, public ingress routes, and gateway-scoped device grants.",
+      "key": "literal:self",
+      "collections": [
+        "com.onquilt.device",
+        "com.onquilt.grant",
+        "com.onquilt.gateway",
+        "com.onquilt.subdomainLease",
+        "com.onquilt.ingress"
+      ]
+    }
+  }
+}

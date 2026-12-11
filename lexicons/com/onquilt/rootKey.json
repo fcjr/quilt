@@ -1,0 +1,41 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.rootKey",
+  "defs": {
+    "main": {
+      "type": "record",
+      "description": "Public anchor binding an ATProto DID to the account's post-quantum Root Quilt Key (ML-DSA-65). Published in the account's public repo at rkey=self.",
+      "key": "literal:self",
+      "record": {
+        "type": "object",
+        "required": ["algorithm", "pqPubKey", "rootKeyHash", "didBindingSig", "createdAt"],
+        "properties": {
+          "algorithm": {
+            "type": "string",
+            "knownValues": ["ml-dsa-65"],
+            "maxLength": 32
+          },
+          "pqPubKey": {
+            "type": "string",
+            "description": "Multibase-encoded ML-DSA-65 public key.",
+            "maxLength": 4096
+          },
+          "rootKeyHash": {
+            "type": "string",
+            "description": "Hex-encoded BLAKE3('quilt-v1-root' || pqPubKey).",
+            "maxLength": 64
+          },
+          "didBindingSig": {
+            "type": "string",
+            "description": "Base64url ML-DSA-65 signature over 'quilt-v1-did-bind:' || did || createdAt.",
+            "maxLength": 8192
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "datetime"
+          }
+        }
+      }
+    }
+  }
+}

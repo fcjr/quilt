@@ -1,0 +1,17 @@
+{
+  "lexicon": 1,
+  "id": "com.onquilt.space.community",
+  "defs": {
+    "main": {
+      "type": "space",
+      "title": "Quilt Community / Org Overlay",
+      "description": "Shared community or organization Space (paired with opensocial.group or an Org DID) where members publish opted-in devices and role- or verifier-scoped grants.",
+      "key": "any",
+      "collections": [
+        "com.onquilt.device",
+        "com.onquilt.grant",
+        "com.onquilt.policy"
+      ]
+    }
+  }
+}
