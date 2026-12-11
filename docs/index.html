@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <title>Quilt Protocol Specification</title>
+  <script src="https://www.w3.org/Tools/respec/respec-w3c" class="remove" defer></script>
+  <script class="remove">
+    var respecConfig = {
+      specStatus: "unofficial",
+      shortName: "quilt",
+      subtitle: "v0.1 — Decentralized Post-Quantum Social IPv6 Overlay Network",
+      latestVersion: "https://onquilt.com/spec/",
+      edDraftURI: "https://onquilt.com/spec/",
+      maxTocLevel: 3,
+      noRecTrack: true,
+      editors: [
+        {
+          name: "Frank Chiarulli Jr.",
+          url: "https://onquilt.com"
+        }
+      ],
+      otherLinks: [
+        {
+          key: "Lexicon Namespace",
+          data: [
+            {
+              value: "com.onquilt.* (15 schemas)",
+              href: "../lexicons/com/onquilt/"
+            }
+          ]
+        },
+        {
+          key: "Markdown Source",
+          data: [
+            {
+              value: "docs/spec.md",
+              href: "spec.md"
+            }
+          ]
+        }
+      ],
+      lint: {
+        "no-unused-dfns": false
+      },
+      localBiblio: {
+        "ATPROTO-SPACES": {
+          title: "AT Protocol Proposal 0016: Permissioned Data (Spaces)",
+          href: "https://github.com/bluesky-social/proposals/blob/main/0016-permissioned-data/README.md",
+          publisher: "Bluesky / AT Protocol"
+        },
+        "OPENSOCIAL-GROUP": {
+          title: "OpenSocial Groups Lexicon Specification (opensocial.group)",
+          href: "https://atproto.com",
+          publisher: "AT Protocol Community"
+        },
+        "IROH": {
+          title: "Iroh: Peer-to-Peer QUIC Transport & Relay Protocol",
+          href: "https://iroh.computer/docs",
+          publisher: "n0"
+        },
+        "BEP-44": {
+          title: "BEP 44: Storing Arbitrary Data in the DHT",
+          href: "https://www.bittorrent.org/beps/bep_0044.html",
+          publisher: "BitTorrent.org"
+        },
+        "NIP-59": {
+          title: "NIP-59: Gift Wrap",
+          href: "https://github.com/nostr-protocol/nips/blob/master/59.md",
+          publisher: "Nostr Protocol"
+        },
+        "NIP-99": {
+          title: "NIP-99: Classified Listings",
+          href: "https://github.com/nostr-protocol/nips/blob/master/99.md",
+          publisher: "Nostr Protocol"
+        },
+        "FIPS-203": {
+          title: "FIPS 203: Module-Lattice-Based Key-Encapsulation Mechanism Standard (ML-KEM)",
+          href: "https://csrc.nist.gov/pubs/fips/203/final",
+          publisher: "NIST"
+        },
+        "FIPS-204": {
+          title: "FIPS 204: Module-Lattice-Based Digital Signature Standard (ML-DSA)",
+          href: "https://csrc.nist.gov/pubs/fips/204/final",
+          publisher: "NIST"
+        },
+        "CASHU": {
+          title: "Cashu Protocol Specifications (NUTs)",
+          href: "https://github.com/cashubtc/nuts",
+          publisher: "Cashu"
+        }
+      }
+    };
+  </script>
+</head>
+<body>
+  <section id="abstract">
+    <p>
+      <strong>Quilt</strong> (<code>https://onquilt.com</code>, Lexicon namespace <code>com.onquilt.*</code>)
+      is a decentralized, post-quantum, IPv6-native social overlay network designed to eliminate
+      tailnet silos and shared-relay lock-in. Each device derives a globally unique
+      <code>fd71::/16</code> IPv6 address from its post-quantum keypair, connects over
+      hybrid-PQ Iroh QUIC datagrams across heterogeneous self-hosted or default relays,
+      manages Tailscale-style declarative ACLs via private ATProto Spaces and verifier-backed Org SSO,
+      enforces one-way isolation by default, and exposes public services through zero-knowledge
+      social or Cashu/Lightning bandwidth providers.
+    </p>
+  </section>
+
+  <section id="sotd">
+    <p>
+      This is an unofficial v0.1 protocol draft for Quilt. The normative Markdown source lives in
+      <a href="spec.md"><code>docs/spec.md</code></a> alongside 15 validated ATProto Lexicon schemas in
+      <a href="../lexicons/com/onquilt/"><code>lexicons/com/onquilt/</code></a>.
+    </p>
+  </section>
+
+  <div data-include="spec.md" data-include-format="markdown" data-include-replace="true"></div>
+
+  <section id="conformance"></section>
+</body>
+</html>

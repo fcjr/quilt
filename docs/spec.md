@@ -1,14 +1,4 @@
-# Quilt Protocol Specification (v0.1 Draft)
-
-> **Product:** Quilt (`https://onquilt.com`)  
-> **Lexicon Namespace:** `com.onquilt.*`  
-> **Status:** v0.1 Locked Design Spec  
-> **Target v1 Platforms:** macOS & Linux (`tun-rs` TUN + MagicDNS) + `quilt-edge` (Relay, Public Gateway & Cashu/Lightning Bandwidth Provider)  
-> **Core Thesis:** A decentralized, post-quantum, IPv6-native social overlay network with zero tailnet silos, independent self-hosted relays, Tailscale-simple declarative ACLs compiled to ATProto Spaces, verifier-backed Org SSO delegation, built-in one-way isolation, `.quilt` MagicDNS + service discovery, and zero-knowledge public gateways (social co-op & Nostr/Cashu paid).
-
----
-
-## 1. Design Goals & Core Invariants
+## Design Goals & Core Invariants
 
 1. **One Permanent Overlay Per Device (Zero Tailnet Switching):** Every node derives a globally unique, collision-free IPv6 address from its post-quantum public key. You stay on your own Quilt overlay permanently while stitching in arbitrarily many 1:1 shares, community networks, and organizations simultaneously.
 2. **Heterogeneous Relays (No Shared DERP Map):** Default `onquilt.com` relays (`https://relay.onquilt.com`) provide zero-config onboarding out of the box, while any user or community can swap to a self-hosted `quilt-edge` relay with a single config change. Callers transiently dial the callee's home relay solely to coordinate hole-punching and fallback—never forcing peers onto the same relay or network.
@@ -18,13 +8,13 @@
    - **Relays & DHT/Nostr Nodes** see only end-to-end encrypted payloads and blinded rotating lookup envelopes.
    - **Public Gateways (Bandwidth Providers)** default to SNI passthrough for custom domains so even paid anonymous third-party gateways cannot decrypt HTTPS traffic.
 5. **Default-Deny & One-Way by Default:** Accepting a shared service never opens inbound access back to your device, and sharing a server with 20 peers never lets those peers probe each other.
-6. **Composable Social & Organizational Trust:** Authorization spans 1:1 personal shares, `opensocial.group` communities, and delegated third-party verifiers (e.g., corporate OIDC/SAML SSO, university `.edu` SSO, GitHub orgs, and device-posture attestors).
+6. **Composable Social & Organizational Trust:** Authorization spans 1:1 personal shares, `opensocial.group` [[OPENSOCIAL-GROUP]] communities, and delegated third-party verifiers (e.g., corporate OIDC/SAML SSO, university `.edu` SSO, GitHub orgs, and device-posture attestors).
 
 ---
 
-## 2. Cryptographic Identity, Key Custody & IPv6 Addressing
+## Cryptographic Identity, Key Custody & IPv6 Addressing
 
-### 2.1 Key Hierarchy
+### Key Hierarchy
 
 | Key | Algorithm | Storage | Responsibility |
 | :--- | :--- | :--- | :--- |
@@ -34,7 +24,7 @@
 | **Device Routing Handle (`iroh_id`)** | `Ed25519` | Per-device | Iroh `EndpointId` used strictly for QUIC transport bootstrapping and relay routing. Never trusted alone for authorization. |
 | **Device Lookup Secret (`lookup_secret`)** | 32-byte CSPRNG | Device + shared inside authorized Spaces | Derives rotating blinded DHT/Nostr keys and AEAD keys for fallback relay discovery. Rotated on peer revocation. |
 
-### 2.2 Anchoring Root Quilt Key to an ATProto DID
+### Anchoring Root Quilt Key to an ATProto DID
 
 Each account publishes one public anchor record in its public ATProto repository:
 
@@ -47,16 +37,16 @@ Each account publishes one public anchor record in its public ATProto repository
 
 Because the record resides in the user's authenticated ATProto repository *and* contains a self-signature by `pqPubKey` over the DID, both directions of the binding (`DID ↔ Root Quilt Key`) are cryptographically verifiable.
 
-### 2.3 Deterministic IPv6 Addressing
+### Deterministic IPv6 Addressing
 
-All overlay traffic uses RFC 4193 Unique Local Addresses (ULA) under two reserved `/16` prefixes (`0x71` = ASCII `'q'`):
+All overlay traffic uses [[RFC4193]] Unique Local Addresses (ULA) under two reserved `/16` prefixes (`0x71` = ASCII `'q'`):
 
 - **Host Addresses (`fd71::/16`, `/128` per device):**
   ```text
   node_id = BLAKE3("quilt-v1-node" || dev_pq_pubkey)        # 32 bytes
   ipv6    = 0xfd71 || node_id[0..14]                        # 112 bits of entropy
   ```
-  112 bits of hash entropy provides a birthday collision bound of $2^{56}$ (~$7.2 \times 10^{16}$ nodes), eliminating centralized IPAM.
+  112 bits of hash entropy provides a birthday collision bound of 2<sup>56</sup> (~7.2 × 10<sup>16</sup> nodes), eliminating centralized IPAM.
 - **Reserved Local Service Addresses:**
   - `fd71::1` — Local daemon portal (`http://home.quilt`)
   - `fd71::53` — Local MagicDNS stub resolver
@@ -66,7 +56,7 @@ All overlay traffic uses RFC 4193 Unique Local Addresses (ULA) under two reserve
   ```
   Allows any node to advertise local LANs or overlapping RFC 1918 IPv4 CIDRs (`192.168.1.0/24`) without global subnet collisions across peers.
 
-### 2.4 Root Key Custody & Recovery (`com.onquilt.keyBackup`)
+### Root Key Custody & Recovery (`com.onquilt.keyBackup`)
 
 To preserve strict Untrusted-PDS security without forcing seed phrases on everyday users:
 
@@ -80,11 +70,11 @@ To preserve strict Untrusted-PDS security without forcing seed phrases on everyd
 
 ---
 
-## 3. ATProto Spaces Control Plane, Declarative ACLs & One-Way Isolation
+## ATProto Spaces Control Plane, Declarative ACLs & One-Way Isolation
 
-Control-plane state lives in non-public **ATProto Spaces** (Proposal 0016, `at:space/{spaceDid}/{spaceType}/{skey}`) synced via `jetstream-spaces`. Nothing about private devices, shares, or ACLs is broadcast to the public firehose. Formal Lexicon JSON files live under [`lexicons/com/onquilt/`](../lexicons/com/onquilt/).
+Control-plane state lives in non-public **ATProto Spaces** ([[ATPROTO-SPACES]], `at:space/{spaceDid}/{spaceType}/{skey}`) synced via `jetstream-spaces`. Nothing about private devices, shares, or ACLs is broadcast to the public firehose. Formal Lexicon JSON files live under [`lexicons/com/onquilt/`](../lexicons/com/onquilt/).
 
-### 3.1 Space Modalities
+### Space Modalities
 
 | Modality | Space URI Pattern | `skey` | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -93,12 +83,12 @@ Control-plane state lives in non-public **ATProto Spaces** (Proposal 0016, `at:s
 | **Community / Org LAN** | `at:space/{groupDid}/com.onquilt.space.community/{skey}` | `any` | Paired with `opensocial.group` (or an Org DID). Members publish opted-in devices to their own PDS within the Space. |
 | **Gateway Space** | `at:space/{gwDid}/com.onquilt.space.gateway/self` | `literal:self` | Coordinates public ingress routes and subdomain leases with a Bandwidth Provider. |
 
-### 3.2 Core Wire Record Schemas
+### Core Wire Record Schemas
 
 #### `com.onquilt.device` (Authored by Device Owner)
 Published inside each Space where the device should be reachable. **Never includes live NAT/public IP addresses**—only stable `homeRelays` and rich service descriptors for discovery.
 
-```jsonc
+```json
 {
   "$type": "com.onquilt.device",
   "name": "nas",
@@ -134,7 +124,7 @@ Published inside each Space where the device should be reachable. **Never includ
 #### `com.onquilt.grant` (Compiled & Signed Per-Space Capability)
 Grants inbound network access on a target device to a direct DID, a Space, or a **verifier-backed claim predicate**.
 
-```jsonc
+```json
 {
   "$type": "com.onquilt.grant",
   "targetDevice": "fd71:7f3b:...",
@@ -176,11 +166,11 @@ Supported subject clause types:
 - `com.onquilt.grant#spaceClause` — `{ "space": "at:space/did:plc:group/...", "role": "member" }` (any current Space / `opensocial.group` member)
 - `com.onquilt.grant#verifiedClause` — `{ "issuer": "did:web:acme.com", "claim": "org.member", "maxAgeSecs": 14400 }` (delegated verifier / SSO claim)
 
-### 3.3 Tailscale-Style Declarative ACL Policy (`com.onquilt.policy`)
+### Tailscale-Style Declarative ACL Policy (`com.onquilt.policy`)
 
 Users never need to hand-edit raw `com.onquilt.grant` records. Instead, each user maintains a single human-readable **HuJSON (JSON with comments & trailing commas)** policy file in their Personal Space (`com.onquilt.policy`, editable via CLI, `http://home.quilt`, or GitOps). The local daemon **compiles** this policy—using the user's Root Quilt Key—into isolated, least-privilege `com.onquilt.grant` records published only to the relevant per-peer, community, or gateway Spaces.
 
-```jsonc
+```json
 {
   // Named aliases for users, Spaces, and verifier-backed org claims
   "groups": {
@@ -231,7 +221,7 @@ Users never need to hand-edit raw `com.onquilt.grant` records. Instead, each use
 
 **Privacy win of compilation:** Because the full `com.onquilt.policy` stays in Bob's Personal Space and only the compiled slice for each recipient is written to that recipient's Share Space, `@mom.bsky.social` never sees Bob's work rules or Acme grants.
 
-### 3.4 Built-In One-Way Sharing & Stateful Firewall Semantics
+### Built-In One-Way Sharing & Stateful Firewall Semantics
 
 **One-way access is the strict default** at both the ACL and packet layers:
 
@@ -244,15 +234,15 @@ Users never need to hand-edit raw `com.onquilt.grant` records. Instead, each use
 
 ---
 
-## 4. Delegated Authorization, Verifiers & Org SSO
+## Delegated Authorization, Verifiers & Org SSO
 
 This layer decouples **identity verification** (who belongs to an organization, team, university, or passes device posture) from **resource ownership** (who controls a server's firewall), enabling zero-roster group sharing and cross-org B2B access without merging networks.
 
-### 4.1 Verifier Issuers (`did:web` / `did:plc`)
+### Verifier Issuers (`did:web` / `did:plc`)
 
 Any organization or trust provider can act as a Verifier by publishing a `#quilt_verifier` **ML-DSA-65** verification method in its DID Document (e.g., `https://acme.com/.well-known/did.json`) plus an optional `com.onquilt.verifier` service record:
 
-```jsonc
+```json
 {
   "$type": "com.onquilt.verifier",
   "issuer": "did:web:acme.com",
@@ -270,11 +260,11 @@ Using `did:web:acme.com` anchors trust directly to DNS/TLS ownership of `acme.co
 - **Device Posture Attestor:** Local MDM / TPM agent asserting `posture:disk-encrypted`, `posture:os-current`, or `posture:hardware-key`.
 - **Public Verification Adapters:** Optional compatibility bridge allowing policies to honor public `app.bsky.graph.verification` records (from chosen trusted verifier DIDs) or `badge.blue` CID-first attestations for non-sensitive public groups.
 
-### 4.2 Verifiable Attestation Format (`com.onquilt.attestation`)
+### Verifiable Attestation Format (`com.onquilt.attestation`)
 
 When Alice authenticates with Acme's SSO Bridge (proving both her Okta session *and* possession of her ATProto DID / `rootKeyHash`), Acme mints a short-lived, holder-bound PQ attestation:
 
-```jsonc
+```json
 {
   "$type": "com.onquilt.attestation",
   "jti": "019b1e3a-...",                    // unique ID for instant revocation
@@ -293,7 +283,7 @@ When Alice authenticates with Acme's SSO Bridge (proving both her Okta session *
 - **Private Mode (Default for Org SSO):** Attestations are **never written to the public ATProto repo**. They are stored locally on Alice's device (or synced encrypted inside her Personal Space) and presented *selectively* inside the encrypted `/quilt/v1` QUIC control stream only to peers whose grants require them. This keeps org charts, employee rosters, and team memberships completely off public infrastructure.
 - **Public Mode (Opt-In):** For public affiliations (e.g. OSS maintainers), issuers may also publish attestations to a public repo or inline via `badge.blue`-style signatures.
 
-### 4.3 Discovery & Admission for Organization-Wide Shares
+### Discovery & Admission for Organization-Wide Shares
 
 Two patterns cover both internal corporate networks and external B2B sharing:
 
@@ -305,7 +295,7 @@ Two patterns cover both internal corporate networks and external B2B sharing:
    - A contractor (`did:plc:bob`) who is **not** in Acme's Org Space can share `staging.bob.quilt` with *anyone at Acme* by creating a Space (`at:space/{bobDid}/com.onquilt.space.share/{tid}`) whose admission rule accepts any DID presenting a valid `did:web:acme.com` (`org.member`) attestation—distributed via an invite link (`quilt://share/...`) or public discovery stub.
    - When an Acme engineer opens the link, their daemon presents the Acme attestation to Bob's Space host to fetch `staging.bob.quilt`'s device metadata, then presents the same attestation end-to-end during the QUIC handshake.
 
-### 4.4 Sub-Delegation & Anti-Escalation Rules (UCAN-Style)
+### Sub-Delegation & Anti-Escalation Rules (UCAN-Style)
 
 When a grant sets `delegate.allowed = true` (e.g., a server owner delegates access administration to a team lead or automated IT bot):
 1. **Strict Attenuation:** Every child grant MUST specify a subset of the parent grant's `(ports, protocols, targetDevice)` and an `expiresAt <= parent.expiresAt`. Any widening invalidates the chain.
@@ -317,20 +307,20 @@ When a grant sets `delegate.allowed = true` (e.g., a server owner delegates acce
 
 ---
 
-## 5. Discovery Waterfall & Shared Blinded Envelope
+## Discovery Waterfall & Shared Blinded Envelope
 
 To eliminate single points of failure while keeping the happy path instantaneous, daemons resolve peers in strict waterfall order using **one unified blinded format** across backup resolvers.
 
-### 5.1 Built-In Resolution Order
+### Built-In Resolution Order
 
 | Tier | Resolver | Trigger | Typical Latency | Notes |
 | :--- | :--- | :--- | :--- | :--- |
 | **0** | **Local Cache + LAN mDNS** | Always | `0–5 ms` | Zero internet required on same LAN; reuses active/cached relays. |
 | **1** | **ATProto Space Cache** | In-memory (`jetstream-spaces`), HTTPS refresh on miss | `0–150 ms` | Primary global truth; zero extra traffic on happy path. |
 | **2** | **Blinded Nostr (WSS 443)** | Only if Tier 0/1 relay fails or PDS is unreachable | `150–400 ms` | Pierces strict hotel/corporate firewalls (TCP 443); survives PDS outages. |
-| **3** | **Blinded Mainline DHT (BEP 44)** | Parallel with Tier 2 or after Nostr timeout | `1–4 s` | Zero-server last resort; works if both PDS and Nostr relays are dead. |
+| **3** | **Blinded Mainline DHT ([[BEP-44]])** | Parallel with Tier 2 or after Nostr timeout | `1–4 s` | Zero-server last resort; works if both PDS and Nostr relays are dead. |
 
-### 5.2 Unified Blinded Envelope (DHT & Nostr)
+### Unified Blinded Envelope (DHT & Nostr)
 
 Every device shares its 32-byte `lookup_secret` only inside authorized Spaces and publishes the same ~120-byte encrypted blob to backup resolvers:
 
@@ -345,16 +335,16 @@ ciphertext = XChaCha20-Poly1305(enc_key, nonce, plaintext)
 - **Nostr (`kind: 30078`):** Publish replaceable event signed by an ephemeral key with tag `["d", hex(BLAKE3("quilt-nostr-v1" || lookup_secret || epoch))]` and `content = base64(ciphertext)` to 2–3 default WSS relays.
 - **Freshness & Revocation:** Monotonic `seq` prevents rollback/replay across tiers. Rotating `lookup_secret` on revocation blinds removed peers from tracking future relay migrations.
 
-### 5.3 Default Publishing Policy
+### Default Publishing Policy
 
 - **All Devices (Desktop, Server, Mobile):** Publish to **ATProto Spaces** (on home relay change only) + **Blinded Nostr** (every 6h or on relay change).
 - **Desktops / Servers (Default On); Mobile / Corporate `stealth_mode` (Default Off):** Also republish to **Blinded Mainline DHT** every ~60 min (respecting BEP 44's ~2h TTL while avoiding mobile battery drain and corporate UDP BitTorrent IDS alerts).
 
 ---
 
-## 6. Transport, PQ Handshake & Self-Hosted Relay Auth
+## Transport, PQ Handshake & Self-Hosted Relay Auth
 
-### 6.1 Wire Protocol (`/quilt/v1` over Iroh QUIC)
+### Wire Protocol (`/quilt/v1` over Iroh QUIC)
 
 1. **QUIC Connection:** Dial peer's `(irohEndpointId, homeRelay)` via Iroh with **`X25519MLKEM768`** (`tls-aws-lc-rs`) enabled and preferred. Iroh transiently dials the callee's home relay (even if not in the caller's `RelayMap`), coordinates NAT hole-punching, upgrades to direct UDP, and drops unused foreign relay connections after 60s.
 2. **Stream 0 — Mutual PQ Auth & Capability Exchange:** Before forwarding any IPv6 packets to/from TUN, both peers open a bidirectional control stream and exchange:
@@ -366,9 +356,9 @@ ciphertext = XChaCha20-Poly1305(enc_key, nonce, plaintext)
    - `dev_pq` signature binds this exact `X25519MLKEM768` session.
    - `rootSig` chains to the peer DID's anchored `com.onquilt.rootKey`.
    - Grant / Space membership / Verifier attestation predicates pass locally.
-4. **Data Plane:** Verified IPv6 packets flow over **QUIC Unreliable Datagrams (RFC 9221)** (MTU ~1240 bytes) to avoid TCP-over-TCP congestion collapse. Stream 0 stays open for live lease renewals, attestation refreshes, and instant disconnect notices.
+4. **Data Plane:** Verified IPv6 packets flow over **QUIC Unreliable Datagrams ([[RFC9221]])** (MTU ~1240 bytes) to avoid TCP-over-TCP congestion collapse. Stream 0 stays open for live lease renewals, attestation refreshes, and instant disconnect notices.
 
-### 6.2 Default `onquilt.com` Relays & Self-Hosted `quilt-edge` Access Control
+### Default `onquilt.com` Relays & Self-Hosted `quilt-edge` Access Control
 
 - **Zero-Config Default:** Fresh installs default to `https://relay.onquilt.com` (multi-region managed `quilt-edge` relays) so users get instant connectivity without provisioning a server.
 - **1-Command Self-Hosting (`quilt-edge`):** Any user or org can switch to their own VPS relay (`quilt relay set https://relay.bob.dev`), propagating the new home relay to all authorized Spaces automatically.
@@ -380,16 +370,16 @@ ciphertext = XChaCha20-Poly1305(enc_key, nonce, plaintext)
 
 ---
 
-## 7. Bandwidth Providers & Public Gateways (Funnels & Exit Nodes)
+## Bandwidth Providers & Public Gateways (Funnels & Exit Nodes)
 
 Any Quilt node with a public IPv4/IPv6 can act as a **Bandwidth Provider**, offering **Public Ingress (Funnel)** and/or **Egress (Exit Node)** services. Quilt ships with a default `gw.onquilt.com` gateway out of the box alongside full self-hosted, co-op, and permissionless paid providers in v1.
 
-### 7.1 Gateway Manifest & Route Records
+### Gateway Manifest & Route Records
 
 - **`com.onquilt.gateway` (on Gateway's PDS):** Advertises base domain (`gw.onquilt.com` or `gw.coop.net`), regions, supported modes (`ephemeral`, `scoped-subdomain`, `flat-subdomain`, `custom-domain`, `raw-tcp`, `exit-node`), TLS policies, admission model, and Cashu/Lightning pricing.
 - **`com.onquilt.subdomainLease` (on Gateway's PDS, `rkey = <slug>`):** Authoritative, collision-free flat subdomain lease (`photos.gw.onquilt.com` → `{ ownerDid, expiresAt }`).
 - **`com.onquilt.ingress` (on User's PDS inside Gateway Space):**
-  ```jsonc
+  ```json
   {
     "$type": "com.onquilt.ingress",
     "hostname": "blog.alice.com",
@@ -402,7 +392,7 @@ Any Quilt node with a public IPv4/IPv6 can act as a **Bandwidth Provider**, offe
   }
   ```
 
-### 7.2 Three Hostname Modes
+### Three Hostname Modes
 
 1. **Ephemeral Random Subdomain (`otter-9f2a.gw.onquilt.com`):** Allocated over `/quilt/gateway/v1` control stream using the gateway's wildcard cert; no PDS write required; expires when tunnel closes.
 2. **Persistent PDS-Registered Subdomain:**
@@ -412,19 +402,19 @@ Any Quilt node with a public IPv4/IPv6 can act as a **Bandwidth Provider**, offe
    - User points `CNAME`/`A`/`AAAA` to one or more gateways (enabling multi-provider HA failover).
    - User publishes `TXT _quilt-ingress.blog.alice.com` = `"v=1 did=did:plc:alice... gw=did:plc:gw1,did:plc:gw2"`. Gateways reject any `com.onquilt.ingress` whose signer DID does not match the DNS TXT record.
 
-### 7.3 Zero-Knowledge TLS (`TLS-ALPN-01` SNI Passthrough)
+### Zero-Knowledge TLS (`TLS-ALPN-01` SNI Passthrough)
 
 - **`tls-passthrough` (Default for Custom Domains):** Gateway inspects only TLS SNI and forwards raw encrypted bytes over PQ Iroh to the origin device. The origin daemon completes Let's Encrypt **`TLS-ALPN-01`** directly through port 443 (and optionally `HTTP-01` forwarded on port 80), keeping the TLS private key exclusively on the user's machine. Untrusted or paid gateways cannot inspect or tamper with HTTPS traffic.
 - **`http-terminate` (Default for Wildcard Subdomains / Opt-In):** Gateway terminates TLS and reverse-proxies HTTP over the encrypted Quilt tunnel to a plain local HTTP port (e.g. `localhost:3000`).
 
-### 7.4 v1 Gateway Tiers & Nostr + Cashu/Lightning Bandwidth Marketplace
+### v1 Gateway Tiers & Nostr + Cashu/Lightning Bandwidth Marketplace
 
 All three operator tiers speak the same `/quilt/gateway/v1` control protocol in v1:
 
 1. **Default (`gw.onquilt.com`) & Self-Hosted / Co-op Gateways:**
    - Restricted via invite-only or `opensocial.group` Spaces; social accountability handles abuse with zero billing overhead.
 2. **Permissionless Paid Bandwidth Providers (Nostr + Cashu / Lightning — Built Into v1):**
-   - **Discovery (Nostr NIP-99 `kind: 30402`):** Operators publish signed classified listings tagged `["t", "quilt-gateway"]` containing their `com.onquilt.gateway` manifest, regions, `satsPerGb`, `satsPerSubdomainDay`, `freeTierMb`, and accepted `cashuMints`. `quilt gateways` browses live providers by latency, region, and price.
+   - **Discovery (Nostr [[NIP-99]] `kind: 30402`):** Operators publish signed classified listings tagged `["t", "quilt-gateway"]` containing their `com.onquilt.gateway` manifest, regions, `satsPerGb`, `satsPerSubdomainDay`, `freeTierMb`, and accepted `cashuMints`. `quilt gateways` browses live providers by latency, region, and price.
    - **Streaming Micropayment Protocol (`/quilt/gateway/v1`):**
      1. Client dials provider over PQ Iroh—zero signup, zero KYC, zero credit card.
      2. Client attaches a **Cashu ecash token** (NUT-00/NUT-04 bearer-blinded) or requests a **BOLT11 Lightning invoice** for a small prepaid slice (`minSliceSats`, e.g., 50–100 sats).
@@ -434,9 +424,9 @@ All three operator tiers speak the same `/quilt/gateway/v1` control protocol in 
 
 ---
 
-## 8. MagicDNS, Service Discovery & OS Integration
+## MagicDNS, Service Discovery & OS Integration
 
-### 8.1 MagicDNS (`.quilt`)
+### MagicDNS (`.quilt`)
 
 Every daemon (`quiltd`) runs a local split-DNS stub resolver on `fd71::53` (registered with macOS `/etc/resolver/quilt`, Linux `systemd-resolved`, and Windows NRPT) supporting **`AAAA`**, **`SRV`**, **`TXT`**, and reverse **`PTR`** (`ip6.arpa`) records—with zero central DNS server.
 
@@ -456,17 +446,17 @@ Every daemon (`quiltd`) runs a local split-DNS stub resolver on `fd71::53` (regi
 - **Reverse DNS (`PTR`):** Every known `fd71::/16` address resolves back to its primary `.quilt` name so `traceroute6`, `ss`, logs, and `tcpdump` display human-readable peers.
 - **Zero-Warning Browser TLS (`quilt trust-ca`, Opt-In):** Users can optionally trust a per-device local root CA (`quilt trust-ca`). `quiltd` acts as a transparent TLS frontend for `https://<service>.quilt` and mints short-lived leaf certs **only after verifying the remote peer's `ML-DSA-65` identity over PQ Iroh**—giving browsers a clean HTTPS lock without leaking private hostnames to public Certificate Transparency logs.
 
-### 8.2 Share Inbox & "What Can I Access?" Discovery
+### Share Inbox & "What Can I Access?" Discovery
 
 1. **Share Inbox & Invites (`com.onquilt.shareInvite`):**
-   - When Bob compiles a grant for Alice, Bob's daemon sends a lightweight Space invite (via ATProto Spaces membership notification, or an encrypted Nostr NIP-59 DM for stealth shares) containing the Space URI, sharer DID, device name, and service summary.
+   - When Bob compiles a grant for Alice, Bob's daemon sends a lightweight Space invite (via ATProto Spaces membership notification, or an encrypted Nostr [[NIP-59]] DM for stealth shares) containing the Space URI, sharer DID, device name, and service summary.
    - Alice's daemon surfaces pending shares in the tray/CLI (`quilt inbox`) with configurable auto-accept rules: auto-accept inside joined Community/Org Spaces; prompt (`Accept / Mute / Block`) for new 1:1 shares (with optional "Auto-accept mutuals").
 2. **Unified Live Service Catalog:**
    - **`quilt ls` / `quilt services` (CLI):** Lists reachable devices and services grouped by `Me`, `Friends`, `Communities`, and `Orgs`, showing FQDN, IPv6, allowed ports, direction (`one-way` / `mutual`), live connectivity (`direct UDP 14ms` / `relayed` / `offline`), and clickable URLs.
    - **`http://home.quilt` (Built-In Local Web Portal on `fd71::1`):** Zero-setup local dashboard built into `quiltd` with tabs for **Shared With Me**, **My Devices**, **Policy & Sharing** (HuJSON editor + `quilt policy check`), and **Public Funnels & Bandwidth Providers**.
    - **Local OS Service Browsing (DNS-SD):** Optionally re-advertises discovered `.quilt` services locally over Bonjour/Avahi (`_quilt._tcp.local`, `_smb._tcp`, `_http._tcp`).
 
-### 8.3 Target Platforms, Pure-IPv6 Wire & Local IPv4 Bridge
+### Target Platforms, Pure-IPv6 Wire & Local IPv4 Bridge
 
 - **v1 Primary Targets (macOS & Linux):** Native `tun-rs` IPv6 interface (`fd71::/16`, `fd72::/16`) + MagicDNS stub resolver on `fd71::53`.
 - **Pure IPv6 on the Wire + Local-Only Legacy IPv4 Bridge:** Quilt carries **zero IPv4 packets or global IPv4 IPAM on the overlay**. For legacy IPv4-only apps or Docker containers, `quiltd` offers an opt-in local-only IPv4/SOCKS5 bridge (mapping local `127.x.y.z` / SOCKS5 targets to remote `.quilt` IPv6 peers cleanly on the local machine).
@@ -474,7 +464,7 @@ Every daemon (`quiltd`) runs a local split-DNS stub resolver on `fd71::53` (regi
 
 ---
 
-## 9. Security Threat Model Summary
+## Security Threat Model Summary
 
 | Threat | Mitigation |
 | :--- | :--- |
@@ -489,7 +479,7 @@ Every daemon (`quiltd`) runs a local split-DNS stub resolver on `fd71::53` (regi
 
 ---
 
-## 10. v1 Reference Implementation Milestones (Rust)
+## v1 Reference Implementation Milestones (Rust)
 
 - **Milestone 1 — PQ Cross-Relay IPv6 Core (`quilt-core`, `quiltd`, `quilt-edge`, `quilt`):**
   - `ML-DSA-65` Root & Device keys + `BLAKE3` → `fd71::/16` derivation.

@@ -1,0 +1,32 @@
+name: Build Quilt ReSpec
+
+on:
+  pull_request: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build static HTML with ReSpec
+        uses: w3c/spec-prod@v2
+        with:
+          TOOLCHAIN: respec
+          SOURCE: docs/index.html
+          DESTINATION: dist/index.html
+          VALIDATE_INPUT_MARKUP: false
+          VALIDATE_LINKS: false
+
+      - name: Upload built spec artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quilt-spec-html
+          path: dist/index.html
