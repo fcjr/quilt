@@ -11,6 +11,7 @@
     "deploy": "pnpm --filter @quilt/landing deploy",
     "wrangler": "pnpm --filter @quilt/landing wrangler",
     "typecheck": "pnpm --filter @quilt/landing typecheck",
+    "lint": "pnpm --filter @quilt/landing lint",
     "spec:serve": "python3 -m http.server 8080",
     "spec:build": "npx --yes respec --localhost --src docs/index.html --out dist/index.html"
   },

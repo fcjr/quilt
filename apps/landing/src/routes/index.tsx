@@ -1,39 +1,106 @@
 import { CopyButton } from '@/components/CopyButton'
 import grant from '../../../../lexicons/com/onquilt/grant.json?raw'
+import { NightFlight } from '@/components/NightFlight'
 import { ShareArt } from '@/components/ShareArt'
 import { useState } from 'react'
 import { createFileRoute, Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, Menu, X, Plus, BookOpen } from 'lucide-react'
+import {
+  ArrowRight,
+  ArrowUpRight,
+  Menu,
+  X,
+  Plus,
+  BookOpen,
+  AtSign,
+} from 'lucide-react'
 import { HomeQuiltDemo } from '@/components/HomeQuiltDemo'
 import { QuiltMark } from '@/components/QuiltMark'
 
 export const Route = createFileRoute('/')({ component: LandingPage })
 
+const plainSteps = [
+  [
+    'Pick the photo app',
+    'Run Quilt on your home server and select the photo app. Your family can browse the album while your printer and other apps stay private.',
+  ],
+  [
+    'Choose who can look',
+    'Choose a friend by handle, or share once with the Family role in your community. Anyone added to that role can see the album.',
+  ],
+  [
+    'Open it from anywhere',
+    'Your family opens the album through Quilt. Devices connect directly when possible. If they need a relay, the photos stay encrypted in transit.',
+  ],
+]
+
+const atprotoSteps = [
+  [
+    'Publish a private listing',
+    'Your host binds a service ID to the photo app. An encrypted listing syncs through an ATProto Space on your PDS. The photos stay on the host.',
+  ],
+  [
+    'Bind a grant to a DID',
+    'Quilt resolves the handle and checks the pinned Quilt key. For the Family role, your signed grant identifies the Space instance, role ID and issuer.',
+  ],
+  [
+    'Verify on every open',
+    'The client proves control of its device key over Iroh QUIC. Your host checks the grant, role credential and known revocations before opening the photo app.',
+  ],
+]
+
 const layers = [
   [
-    'Device identity',
-    'ML-DSA-65',
-    'Each device derives an IPv6 address from its public key. It keeps that address across home, work and community networks.',
-  ],
-  [
+    'Do we need the same network?',
     'Peer connections',
-    'Iroh QUIC',
-    'Peers try a direct connection with hybrid post-quantum key exchange. If that fails, they can use the destination’s relay, even when they use different providers.',
+    'You can use a friend’s printer and your own home server at the same time. Each device keeps its own network settings and relay. Neither of you has to switch networks or forward a router port.',
   ],
   [
-    'People and groups',
-    'AT Protocol',
-    'A handle resolves to a portable identity. Private Spaces hold access rules for families, communities and organizations.',
+    'What can a friend reach?',
+    'One-way grants',
+    'You choose a single app or a specific port. A friend can use what you shared. That permission gives them no way to browse your other devices or pass access along.',
   ],
   [
-    'One-way access',
-    'Stateful filtering',
-    'A grant lets someone initiate connections to specific ports. The service can respond, but it can’t use that grant to start a connection back.',
+    'Who manages a group?',
+    'Community roles',
+    'You decide what a role can use. The community decides who holds that role. A coach can manage the Players roster without getting access to the game server.',
   ],
   [
-    'Public websites',
-    'quilt-edge',
-    'A gateway can forward encrypted traffic to a site you host. The TLS private key stays on your device.',
+    'How do I stop sharing?',
+    'Access controls',
+    'Set an end time or pause the share. Your host stops access when it receives the change. If a community removal cannot reach the host, the old credential can work until it expires, up to 24 hours.',
+  ],
+  [
+    'Can a relay see my photos?',
+    'Encryption',
+    'The devices encrypt the connection end to end. A relay can observe when they connect and how much data passes through, but it can’t read the album.',
+  ],
+]
+
+const atprotoLayers = [
+  [
+    'Portable identity',
+    'Handle → DID',
+    'A handle is the human-readable lookup. Quilt checks the DID and pins a separate root key that signs device certificates and grants. A handle change or PDS migration preserves the share when those identities stay the same.',
+  ],
+  [
+    'Private records',
+    'PDS · Spaces',
+    'The proposed ATProto Spaces API carries encrypted listings and policy updates. The com.onquilt.* Lexicons describe their shape. A public repo, follow or Space read permission alone never authorizes a connection.',
+  ],
+  [
+    'Role membership',
+    'Attestations',
+    'A Space authority signs a device-bound role credential. Hosts verify it locally, even during an issuer outage. Peers can relay signed revocations. An isolated host may miss a removal until expiry, up to 24 hours.',
+  ],
+  [
+    'Endpoint discovery',
+    'Nostr · Mainline',
+    'If Space sync is down, a paired device can look up blinded, signed location updates through Nostr or the Mainline DHT. A relay change keeps the same device identity and permissions.',
+  ],
+  [
+    'Encrypted transport',
+    'Iroh · QUIC',
+    'The PDS handles record sync. Iroh connects the endpoints directly or through the destination’s relay. Quilt binds ML-DSA-65 device proofs to a hybrid X25519MLKEM768 session before any app traffic flows.',
   ],
 ]
 
@@ -53,7 +120,7 @@ const CODE_SNIPPETS: Record<CodeTab, { label: string; content: string }> = {
   "tags": { "tag:home-media": ["nas"] },
   "grants": [
     {
-      // One-way by default: family reaches Immich only
+      // One-way access to a dedicated Immich listener
       "src": ["group:family"],
       "dst": ["tag:home-media"],
       "ip": ["tcp:2283"],
@@ -160,27 +227,31 @@ function renderCodeLines(code: string, tab: CodeTab) {
   })
 }
 
-function Protocol() {
+function Protocol({ atproto }: { atproto: boolean }) {
   const [activeTab, setActiveTab] = useState<CodeTab>('hujson')
   const snippet = CODE_SNIPPETS[activeTab]
   return (
     <section id="protocol">
       <div className="wrap">
         <div className="kicker">Open protocol · Draft v0.1</div>
-        <h2>Under the hood</h2>
+        <h2>
+          {atproto ? 'Inside the protocol.' : 'How sharing stays private.'}
+        </h2>
         <div className="architecture">
           <div>
-            {layers.map(([title, tech, body], i) => (
-              <details key={title} open={i === 0}>
-                <summary>
-                  <small>0{i + 1}</small>
-                  {title}
-                  <span>{tech}</span>
-                  <Plus size={17} />
-                </summary>
-                <p>{body}</p>
-              </details>
-            ))}
+            {(atproto ? atprotoLayers : layers).map(
+              ([title, tech, body], i) => (
+                <details key={title} open={i === 0}>
+                  <summary>
+                    <small>0{i + 1}</small>
+                    {title}
+                    <span>{tech}</span>
+                    <Plus size={17} />
+                  </summary>
+                  <p>{body}</p>
+                </details>
+              ),
+            )}
           </div>
           <div className="editor">
             <div className="tabs">
@@ -219,6 +290,32 @@ function Protocol() {
 function Sky() {
   return (
     <div className="sky" aria-hidden="true">
+      <div className="night">
+        <div className="stars" />
+        <svg className="constellation" viewBox="0 0 300 156" fill="none">
+          <path
+            d="M12 108 71 48 117 75 190 22 232 87 285 115"
+            stroke="currentColor"
+            strokeDasharray="4 5"
+          />
+          {[
+            [12, 108],
+            [71, 48],
+            [117, 75],
+            [190, 22],
+            [232, 87],
+            [285, 115],
+          ].map(([x, y], i) => (
+            <path
+              key={x}
+              transform={`translate(${x} ${y}) scale(${i % 2 ? 1 : 0.55})`}
+              fill="currentColor"
+              d="M0 -11Q1 -1 9 0Q1 1 0 11Q-1 1 -9 0Q-1 -1 0 -11"
+            />
+          ))}
+        </svg>
+        <div className="shootingStar" />
+      </div>
       <img className="cloud west" src="/cloud.svg" alt="" />
       <img className="cloud east" src="/cloud.svg" alt="" />
       <img className="cloud north" src="/cloud.svg" alt="" />
@@ -228,6 +325,7 @@ function Sky() {
         <use href="#bird" transform="translate(14 50) rotate(12) scale(.57)" />
       </svg>
       <img className="kite" src="/kite.svg" alt="" />
+      <NightFlight />
       <img className="coast" src="/coast.svg" alt="" />
     </div>
   )
@@ -235,8 +333,9 @@ function Sky() {
 
 function LandingPage() {
   const [open, setOpen] = useState(false)
+  const [atproto, setAtproto] = useState(false)
   return (
-    <main id="top">
+    <main id="top" className={atproto ? 'atproto' : ''}>
       <div className="hero">
         <Sky />
         <header className="wrap masthead">
@@ -253,9 +352,28 @@ function LandingPage() {
             <a href="#demo">Interactive demo</a>
             <a href="#protocol">Protocol</a>
           </nav>
-          <Link className="specLink" to="/spec">
-            Read the spec <ArrowUpRight size={17} />
-          </Link>
+          <div className="mastheadActions">
+            <button
+              className="modeSwitch"
+              type="button"
+              role="switch"
+              aria-checked={atproto}
+              onClick={() => {
+                setAtproto(!atproto)
+                setOpen(false)
+              }}
+            >
+              ATProto mode
+              <span className="switchTrack" aria-hidden="true">
+                <span>
+                  <AtSign size={15} strokeWidth={2.5} />
+                </span>
+              </span>
+            </button>
+            <Link className="specLink" to="/spec">
+              Read the spec <ArrowUpRight size={17} />
+            </Link>
+          </div>
           <button
             className="menu"
             aria-label="Toggle navigation"
@@ -267,15 +385,22 @@ function LandingPage() {
           </button>
         </header>
         <div className="wrap intro">
-          <h1>
-            A private internet
-            <br />
-            <em>for people you trust.</em>
-          </h1>
-          <p>
-            Share a photo library, a printer, or an app from home. Choose who
-            gets access. Everything else stays private.
-          </p>
+          <div aria-live="polite" aria-atomic="true">
+            <div className="heroCopy">
+              <h1>
+                {atproto ? <span>A private layer</span> : 'A private internet'}
+                <br />
+                <em>
+                  {atproto ? 'for the Atmosphere.' : 'for people you trust.'}
+                </em>
+              </h1>
+              <p>
+                {atproto
+                  ? 'Share a private app with a DID or a Space role. Your PDS syncs encrypted records. Iroh carries the app traffic between devices.'
+                  : 'Share one app from home with a friend or a whole community. Everyone stays on their own network. You decide who gets in and for how long.'}
+              </p>
+            </div>
+          </div>
           <div className="actions">
             <a className="primary" href="#demo">
               Try the demo <ArrowRight size={19} />
@@ -288,26 +413,20 @@ function LandingPage() {
       </div>
 
       <section className="wrap" id="human">
-        <div className="kicker">How it works</div>
-        <h2>Like lending a spare key.</h2>
+        <div className="kicker">
+          {atproto ? 'ATProto mode · How it works' : 'How it works'}
+        </div>
+        <h2>{atproto ? 'From handle to host.' : 'Share your family album.'}</h2>
+        <p className="exampleLead">
+          {atproto
+            ? 'Say you run a photo server. Your family can use the identities they already have on Bluesky. Even if someone changes their handle, the grant follows their DID.'
+            : 'Keep the photos on your own server. Your family can see each new photo without a second upload, and you don’t have to change your router settings.'}
+        </p>
         <div className="steps">
-          {[
-            [
-              'Pick one service',
-              'Keep your family album on your own server. Share just the photo app while the rest of your network stays hidden.',
-            ],
-            [
-              'Choose who gets access',
-              'Share with a person by handle, or choose a community role and let the community manage who holds it.',
-            ],
-            [
-              'Set a time limit',
-              'Give a friend the printer for the weekend. Their key expires automatically, or you can turn it off early.',
-            ],
-          ].map(([title, body], i) => (
+          {(atproto ? atprotoSteps : plainSteps).map(([title, body], i) => (
             <article key={title}>
               <span>0{i + 1}</span>
-              <ShareArt index={i} />
+              <ShareArt index={i} atproto={atproto} />
               <h3>{title}</h3>
               <p>{body}</p>
             </article>
@@ -316,16 +435,19 @@ function LandingPage() {
       </section>
       <section id="demo">
         <div className="wrap">
-          <div className="kicker">Interactive demo</div>
-          <h2>Who has access?</h2>
+          <div className="kicker">
+            {atproto ? 'Interactive demo · home.quilt' : 'Interactive demo'}
+          </div>
+          <h2>{atproto ? 'Which grant applies?' : 'Who has access?'}</h2>
           <p>
-            Try turning off Sam’s printer key. The other shares stay as they
-            are.
+            {atproto
+              ? 'Inspect the records, then pause Sam’s grant. The Family role keeps its own access.'
+              : 'Pause Sam’s printer key, then check the family album. Each share has its own rules.'}
           </p>
-          <HomeQuiltDemo />
+          <HomeQuiltDemo atproto={atproto} />
         </div>
       </section>
-      <Protocol />
+      <Protocol atproto={atproto} />
       <footer className="wrap">
         <a href="#top" className="brand">
           <QuiltMark />

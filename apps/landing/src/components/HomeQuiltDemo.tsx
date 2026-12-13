@@ -48,11 +48,30 @@ const services = [
   },
 ]
 
-export function HomeQuiltDemo() {
+const records = [
+  {
+    title: 'One DID can print.',
+    description:
+      'Quilt resolves @sam.bsky.social to a DID. Your host verifies Sam’s device against a signed com.onquilt.grant for TCP port 631. The grant expires on Sunday.',
+  },
+  {
+    title: 'One role covers four people.',
+    description:
+      'The grant pins the Family role in your Space. Each member presents a device-bound credential. Your host checks for signed revocations before opening the photo app.',
+  },
+  {
+    title: 'Public ingress bypasses the roster.',
+    description:
+      'The owner publishes a com.onquilt.ingress record for Weekend Notes. A gateway forwards HTTPS to the origin without requiring a visitor’s DID.',
+  },
+]
+
+export function HomeQuiltDemo({ atproto }: { atproto: boolean }) {
   const [index, select] = useState(0)
   const [paused, pause] = useState(false)
   const [inspect, setInspect] = useState(false)
   const service = services[index]
+  const explanation = atproto ? records[index] : service
   const blocked = index === 0 && paused
   const rule = {
     Record: 'com.onquilt.' + service.record,
@@ -112,11 +131,19 @@ export function HomeQuiltDemo() {
           ) : (
             <>
               <ShieldCheck size={30} />
-              <h3>{blocked ? 'Sam’s key is paused.' : service.title}</h3>
+              <h3>
+                {blocked
+                  ? atproto
+                    ? 'Grant withdrawn.'
+                    : 'Sam’s key is paused.'
+                  : explanation.title}
+              </h3>
               <p>
                 {blocked
-                  ? 'Sam can no longer reach the printer. Restore the key to let Sam print again.'
-                  : service.description}
+                  ? atproto
+                    ? 'The host has applied the policy change and closed Sam’s connection. Restoring access issues a new grant.'
+                    : 'Sam can no longer reach the printer. Restore the key to let Sam print again.'
+                  : explanation.description}
               </p>
             </>
           )}

@@ -1,0 +1,8 @@
+active pause paused dead none
+active resume active live none
+active available active live admit
+active full active live none
+paused pause paused dead none
+paused resume active dead none
+paused available paused dead none
+paused full paused dead none

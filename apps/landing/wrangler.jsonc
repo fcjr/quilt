@@ -1,6 +1,10 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "quilt-landing",
+  "workers_dev": true,
+  "routes": [
+    { "pattern": "onquilt.com", "zone_name": "onquilt.com", "custom_domain": true }
+  ],
   "compatibility_date": "2026-01-01",
   "observability": {
     "enabled": true

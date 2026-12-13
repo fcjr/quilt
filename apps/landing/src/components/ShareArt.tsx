@@ -25,10 +25,81 @@ const pictures = [
   </g>,
 ]
 
-export function ShareArt({ index }: { index: number }) {
+const diagrams = [
+  <g transform="translate(60 46) rotate(-10)">
+    <path d="M-35 17 0 0 35 17 0 34Z" fill="#385dce" />
+    <path d="M-35 1 0-16 35 1 0 18Z" fill="#518cf8" />
+    <path d="M-35-15 0-32 35-15 0 2Z" fill="#95eaff" />
+    <path d="M0-26 4-18 15-15 4-12 0-5-4-12-15-15-4-18Z" fill="#3452b6" />
+  </g>,
+  <g transform="translate(60 46) rotate(12)">
+    <rect
+      x="-34"
+      y="-24"
+      width="68"
+      height="48"
+      rx="7"
+      fill="#9778ff"
+      stroke="#d9cbff"
+      strokeWidth="2"
+    />
+    <circle cx="-14" cy="-6" r="7" fill="#f6eaff" />
+    <path d="M-26 13 Q-24-2-14 0Q-4-2-2 13Z" fill="#f6eaff" />
+    <path
+      d="M7-8H23M7 2H17M7 12H21"
+      stroke="#251d72"
+      strokeWidth="4"
+      strokeLinecap="round"
+    />
+  </g>,
+  <g transform="translate(60 46) rotate(-8)">
+    <path
+      d="M0-34 28-22Q32 12 0 34Q-32 12-28-22Z"
+      fill="#ffb34d"
+      stroke="#ffebad"
+      strokeWidth="2"
+    />
+    <path d="M0-34V34Q-32 12-28-22Z" fill="#ffe39c" />
+    <path
+      d="M-12-1-3 8 14-10"
+      stroke="#3f2a82"
+      strokeWidth="6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </g>,
+]
+
+export function ShareArt({
+  index,
+  atproto,
+}: {
+  index: number
+  atproto: boolean
+}) {
   return (
     <svg width="112" viewBox="0 0 120 94" aria-hidden="true">
-      {pictures[index]}
+      {atproto ? (
+        <>
+          <ellipse
+            fill="none"
+            cx="60"
+            cy="46"
+            rx="57"
+            ry="23"
+            transform="rotate(-24 60 46)"
+            stroke="currentColor"
+            strokeDasharray="3 4"
+          />
+          {diagrams[index]}
+          <path
+            fill="currentColor"
+            d="m103 7 2 8 8 2-8 2-2 8-2-8-8-2 8-2ZM13 59l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"
+          />
+        </>
+      ) : (
+        pictures[index]
+      )}
     </svg>
   )
 }

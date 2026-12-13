@@ -6,6 +6,12 @@ Share your home photo library, studio printer, or personal server with family an
 
 ---
 
+## Try Quilt Core locally
+
+Run `cd core && cargo build --locked && cargo run --locked --example demo` to send a real HTTP request through two local relay listeners. Pause the share from your terminal and reload to see the effect. The [CLI guide](core/README.md) covers installation, pairing and test commands. The [experimental wire profile](docs/core-profile.md) describes the limits of this single-service prototype.
+
+See the [implementation plan](docs/implementation-plan.md) for networking milestones, state machines, test-driven development and the native Rune apps. The [networking guide](core/README.md#choose-how-devices-connect) describes optional direct UDP, the relay-only default and [live checks](core/README.md#live-checks).
+
 ## Why Quilt
 
 Sharing something you run at home usually means either uploading your private files to a third-party cloud or managing VPN configs, IP addresses, and firewall rules. Quilt keeps it simple:
